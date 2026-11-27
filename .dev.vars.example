@@ -1,6 +1,8 @@
 MANUAL_TOKEN=cambia-esto-por-una-clave-larga-y-aleatoria
 
 # Añade solo las que tengas. La rotación usa todas las presentes.
+# Puedes poner varias claves del mismo proveedor separadas por comas
+# (o por espacios) y se rotan entre sí.
 # GROQ_API_KEY=
 # CEREBRAS_API_KEY=
 # GEMINI_API_KEY=
@@ -15,7 +17,8 @@ MANUAL_TOKEN=cambia-esto-por-una-clave-larga-y-aleatoria
 # CUSTOM_BASE_URL=
 # CUSTOM_MODEL=
 
-# Opcional: cambiar el modelo por proveedor.
-# GROQ_MODEL=llama-3.3-70b-versatile
-# GEMINI_MODEL=gemini-2.5-flash
+# Opcional: cambiar el modelo principal por proveedor.
+# GROQ_MODEL=openai/gpt-oss-120b
+# GEMINI_MODEL=gemini-flash-latest
 # OPENROUTER_MODEL=google/gemini-2.5-flash
+# NVIDIA_MODEL=nvidia/nemotron-3.5-lightning-30b-a3b

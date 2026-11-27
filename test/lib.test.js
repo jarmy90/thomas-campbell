@@ -10,6 +10,7 @@ import {
   madridParts,
   pickAngles,
   localGeneration,
+  fixMojibake,
 } from "../src/lib.js";
 
 test("phaseForHour mapea las 24 horas sin huecos", () => {
@@ -40,6 +41,15 @@ test("availableProviders solo incluye claves presentes y respeta override de mod
   const list = availableProviders(env);
   assert.deepEqual(list.map((p) => p.id), ["groq", "openai"]);
   assert.equal(list[1].model, "gpt-4.1-mini");
+  assert.equal(list[0].keys.length, 1);
+});
+
+test("availableProviders agrupa varias claves del mismo proveedor", () => {
+  const env = { NVIDIA_API_KEY: "nvapi-aaaaaaaaaaaaaaaaaaaa,nvapi-bbbbbbbbbbbbbbbbbbbb nvapi-cccccccccccccccccccc" };
+  const list = availableProviders(env);
+  assert.equal(list.length, 1);
+  assert.equal(list[0].id, "nvidia");
+  assert.equal(list[0].keys.length, 3);
 });
 
 test("parseModelJson acepta JSON limpio, con vallas y con comas finales", () => {
@@ -77,4 +87,24 @@ test("localGeneration devuelve estructura válida y es determinista por semilla"
   assert.deepEqual(a, b);
   assert.ok(a.pausa.length >= 3);
   assert.ok(a.pausa.some((l) => /No pidas nada/.test(l)));
+});
+
+test("fixMojibake repara UTF-8 mal decodificado", () => {
+  assert.equal(fixMojibake("atenci\u00c3\u00b3n y confianza"), "atención y confianza");
+  assert.equal(fixMojibake("texto normal"), "texto normal");
+});
+
+test("normalizeGeneration recorta en vez de rechazar textos largos", () => {
+  const long = "palabra ".repeat(200);
+  const out = normalizeGeneration({
+    micro: "Un titular corto",
+    intencion: long,
+    imagen: long,
+    pausa: [long, long, long],
+    cierre: long,
+  });
+  assert.ok(out.intencion.length <= 521);
+  assert.ok(out.imagen.length <= 421);
+  assert.ok(out.cierre.length <= 281);
+  assert.ok(out.pausa.every((p) => p.length <= 341));
 });

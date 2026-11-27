@@ -68,7 +68,7 @@ npx wrangler deploy
 
 Basta con añadir o quitar claves en `.dev.vars` y repetir `wrangler secret bulk`. El Worker usa las que existan, en orden rotatorio, y salta a la siguiente ante error, límite de cuota o respuesta inválida.
 
-Proveedores con adaptador listo: Groq, Cerebras, Gemini, OpenRouter, Mistral, DeepSeek, OpenAI y Anthropic. Cualquier API compatible con OpenAI se añade con `CUSTOM_API_KEY`, `CUSTOM_BASE_URL` y `CUSTOM_MODEL`.
+Proveedores con adaptador listo: Groq, Cerebras, Gemini, OpenRouter, Mistral, DeepSeek, OpenAI, NVIDIA NIM y Anthropic. Una misma variable admite varias claves separadas por comas y rota entre ellas. Cualquier API compatible con OpenAI se añade con `CUSTOM_API_KEY`, `CUSTOM_BASE_URL` y `CUSTOM_MODEL`.
 
 Si no hay ninguna clave válida, el sistema no finge: guarda una pieza de **reserva local** y la web muestra el aviso.
 

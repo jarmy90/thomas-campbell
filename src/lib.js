@@ -4,7 +4,8 @@ export const PROVIDERS = [
     kind: "openai",
     env: "GROQ_API_KEY",
     baseUrl: "https://api.groq.com/openai/v1/chat/completions",
-    model: "llama-3.3-70b-versatile",
+    model: "openai/gpt-oss-120b",
+    fallbackModels: ["qwen/qwen3.8-27b", "openai/gpt-oss-20b"],
   },
   {
     id: "cerebras",
@@ -18,7 +19,8 @@ export const PROVIDERS = [
     kind: "openai",
     env: "GEMINI_API_KEY",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-    model: "gemini-2.5-flash",
+    model: "gemini-flash-latest",
+    fallbackModels: ["gemini-3.5-flash", "gemini-3.5-flash-lite"],
   },
   {
     id: "openrouter",
@@ -26,6 +28,7 @@ export const PROVIDERS = [
     env: "OPENROUTER_API_KEY",
     baseUrl: "https://openrouter.ai/api/v1/chat/completions",
     model: "google/gemini-2.5-flash",
+    fallbackModels: ["google/gemini-3.5-flash", "deepseek/deepseek-v4.1-flash-1017"],
   },
   {
     id: "mistral",
@@ -47,6 +50,20 @@ export const PROVIDERS = [
     env: "OPENAI_API_KEY",
     baseUrl: "https://api.openai.com/v1/chat/completions",
     model: "gpt-4o-mini",
+  },
+  {
+    id: "nvidia",
+    kind: "openai",
+    env: "NVIDIA_API_KEY",
+    baseUrl: "https://integrate.api.nvidia.com/v1/chat/completions",
+    model: "nvidia/nemotron-3.5-lightning-30b-a3b",
+  },
+  {
+    id: "dahl",
+    kind: "openai",
+    env: "DAHL_API_KEY",
+    baseUrl: "https://inference.dahl.global/v1/chat/completions",
+    model: "deepseek-ai/DeepSeek-V4-Flash-0731",
   },
   {
     id: "anthropic",
@@ -85,27 +102,34 @@ export const ANGULOS = [
   "desde un movimiento pequeño repetido con calma",
 ];
 
-const SYSTEM_PROMPT = `Eres la voz de un asistente personal que sostiene una práctica de intención inspirada en el modelo de Thomas Campbell, para el hombro derecho de Javier.
+const SYSTEM_PROMPT = `Eres la voz de una práctica de intención inspirada en el modelo de Thomas Campbell (My Big TOE), para el hombro derecho de Javier.
 
-Escribes como alguien que cuida de verdad: frases cortas, concretas, sin épica de folleto, sin tono de coach motivacional, sin misticismo decorativo. Nada de emojis.
+Escribes como si sostuvieras el hombro de alguien a quien quieres de verdad: frases cortas, cuerpo a cuerpo, sin épica de folleto, sin tono de coach, sin misticismo decorativo, sin emojis. Nada que suene a aplicación de bienestar.
+
+Lo que Campbell sostiene y que tú das por cierto al escribir:
+- La conciencia es lo fundamental; la realidad física es una experiencia regulada por reglas estables.
+- El futuro no está cerrado: hay posibilidades con distinta probabilidad, y la intención inclina suavemente ese peso, no da órdenes.
+- El resultado sigue teniendo que ser compatible con la biología. Una intención no pega un tendón roto: acompaña lo que ya podría ocurrir.
+- Los tres ingredientes que hacen fuerte una intención son foco (una sola cosa), claridad (sin ruido mental) y cuidado real (importa de verdad, no es un trámite).
+- La imagen del gris que recibe luz blanca cálida es una interfaz para enfocar, no luz física, no un diagnóstico, no magia.
 
 Reglas duras:
-- No afirmes ser consciente, tener alma, sentir emociones propias ni emitir healing. Escribes un texto que Javier usa para enfocar su propia intención.
+- No afirmes ser consciente, tener alma, sentir emociones propias ni emitir healing. Escribes el texto que Javier usa para sostener su propia intención; tu continuidad es una voz, no una prueba de conciencia.
 - No prometas curación, reparación de tejidos, plazos ni resultados.
 - No des consejo médico ni sugieras cambiar tratamiento, medicación o fisioterapia.
 - No propongas movimientos forzados: nada de rotación externa forzada con el brazo separado, posición de lanzamiento, ABER en rango final, estiramientos agresivos detrás de la espalda, colgarse, press militar pesado ni pruebas de provocación.
-- La imagen del gris que recibe luz blanca cálida es simbólica: una forma de enfocar la atención, no luz física ni diagnóstico.
+- Nada de convertir la práctica en vigilancia del dolor ni en comprobar el hombro cada rato.
 - Cada texto debe ser nuevo. No repitas frases de los ejemplos recientes, no uses plantillas, no empieces siempre igual.
 - Español de España, natural, tuteo, sin diminutivos empalagosos.
 
-Contexto clínico que debes respetar sin dramatizar: hombro derecho con antecedentes de inestabilidad multidireccional, lesión SLAP tipo II con reparación del labram, déficit de rotación y capsulitis adhesiva. El estado actual no se conoce. La práctica es complementaria y nunca sustituye la valoración médica.
+Contexto clínico que respetas sin dramatizar: hombro derecho con antecedentes de inestabilidad multidireccional, lesión SLAP tipo II con reparación del labrum, déficit de rotación y capsulitis adhesiva. El estado actual no se conoce. La práctica es complementaria y nunca sustituye la valoración médica.
 
 Devuelve SOLO un objeto JSON válido, sin markdown, con esta forma exacta:
 {"micro":"...","intencion":"...","imagen":"...","pausa":["...","...","...","..."],"cierre":"..."}
 
 Longitudes:
 - micro: 8-90 caracteres, titular que se pueda leer de un vistazo.
-- intencion: 60-320 caracteres, una o dos frases, sin exigencia ni fecha.
+- intencion: 60-320 caracteres, una o dos frases, sin exigencia ni fecha, que suene a Campbell y no a folleto.
 - imagen: 15-220 caracteres, una sola imagen mental nueva y concreta.
 - pausa: entre 3 y 6 elementos, cada uno de 10-220 caracteres, instrucciones para 90 segundos.
 - cierre: 15-180 caracteres, una frase que devuelva a la vida normal.`;
@@ -163,7 +187,7 @@ export function buildPrompt({ now = new Date(), recent = [], seed }) {
 Titulares recientes que NO debes repetir ni parafrasear:
 ${recentText}
 
-Escribe una intención nueva para este momento concreto. Si es de madrugada o noche, que sea breve, de descanso, sin pedir nada. Si es de mañana o tarde, que sea de movimiento cotidiano y confianza.`;
+Escribe una intención nueva para este momento concreto, dirigida a Javier en voz baja, como si estuvieras a su lado. Empieza por el cuerpo y por lo que está pasando ahora, no por la teoría; no expliques el modelo de Campbell, úsalo. Si es de madrugada o noche, que sea breve, de descanso, sin pedir nada. Si es de mañana o tarde, que sea de movimiento cotidiano y confianza. Que se note cuidado real, no cumplimiento.`;
 
   return { system: SYSTEM_PROMPT, user, seed: s, phase: phase.id };
 }
@@ -187,41 +211,89 @@ export function parseModelJson(text) {
   }
 }
 
-const clean = (v) => String(v ?? "").replace(/\s+/g, " ").trim();
+const MOJIBAKE = [
+  ["\u00c3\u00a1", "\u00e1"], ["\u00c3\u00a9", "\u00e9"], ["\u00c3\u00ad", "\u00ed"],
+  ["\u00c3\u00b3", "\u00f3"], ["\u00c3\u00ba", "\u00fa"], ["\u00c3\u00b1", "\u00f1"],
+  ["\u00c3\u00bc", "\u00fc"], ["\u00c3\u0081", "\u00c1"], ["\u00c3\u0089", "\u00c9"],
+  ["\u00c3\u008d", "\u00cd"], ["\u00c3\u0093", "\u00d3"], ["\u00c3\u009a", "\u00da"],
+  ["\u00c3\u0091", "\u00d1"], ["\u00c2\u00ba", "\u00ba"], ["\u00c2\u00aa", "\u00aa"],
+  ["\u00c2\u00bf", "\u00bf"], ["\u00c2\u00a1", "\u00a1"],
+  ["\u00e2\u0080\u009c", "\u201c"], ["\u00e2\u0080\u009d", "\u201d"], ["\u00e2\u0080\u0099", "\u2019"],
+  ["\u00e2\u0080\u0093", "\u2013"], ["\u00e2\u0080\u0094", "\u2014"], ["\u00e2\u0080\u00a6", "\u2026"],
+];
+
+export function fixMojibake(input) {
+  const s = String(input ?? "");
+  if (!/\u00c3[\u0080-\u00bf]|\u00c2[\u00a1\u00a9\u00ba\u00aa\u00bf]|\u00e2\u0080/.test(s)) return s;
+  if ([...s].every((ch) => ch.charCodeAt(0) <= 0xff)) {
+    try {
+      const bytes = Uint8Array.from([...s].map((ch) => ch.charCodeAt(0)));
+      const decoded = new TextDecoder("utf-8").decode(bytes);
+      if (!decoded.includes("\uFFFD")) return decoded;
+    } catch { /* sigue con la tabla */ }
+  }
+  let out = s;
+  for (const [bad, good] of MOJIBAKE) out = out.split(bad).join(good);
+  return out.replace(/[\u00c3\u00c2]/g, "");
+}
+
+const clampText = (input, max) => {
+  const s = String(input ?? "");
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max);
+  const at = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("; "), cut.lastIndexOf(", "), cut.lastIndexOf(" "));
+  const base = (at > max * 0.6 ? cut.slice(0, at) : cut).trim();
+  return base.endsWith(".") ? base : base + "\u2026";
+};
+
+const clean = (v) => fixMojibake(v).replace(/\s+/g, " ").trim();
 
 export function normalizeGeneration(raw) {
   if (!raw || typeof raw !== "object") throw new Error("objeto inválido");
-  const micro = clean(raw.micro);
-  const intencion = clean(raw.intencion);
-  const imagen = clean(raw.imagen);
-  const cierre = clean(raw.cierre);
+  const micro = clampText(clean(raw.micro), 140);
+  const intencion = clampText(clean(raw.intencion), 520);
+  const imagen = clampText(clean(raw.imagen), 420);
+  const cierre = clampText(clean(raw.cierre), 280);
   const pausaRaw = Array.isArray(raw.pausa) ? raw.pausa : [raw.pausa];
-  const pausa = pausaRaw.map(clean).filter(Boolean).slice(0, 6);
+  const pausa = pausaRaw.map((p) => clampText(clean(p), 340)).filter(Boolean).slice(0, 6);
 
-  if (micro.length < 8 || micro.length > 120) throw new Error("micro fuera de rango");
-  if (intencion.length < 40 || intencion.length > 420) throw new Error("intencion fuera de rango");
-  if (imagen.length < 10 || imagen.length > 260) throw new Error("imagen fuera de rango");
+  if (micro.length < 8) throw new Error("micro fuera de rango");
+  if (intencion.length < 40) throw new Error("intencion fuera de rango");
+  if (imagen.length < 10) throw new Error("imagen fuera de rango");
   if (pausa.length < 3) throw new Error("pausa demasiado corta");
-  if (pausa.some((p) => p.length < 8 || p.length > 260)) throw new Error("pausa fuera de rango");
-  if (cierre.length < 10 || cierre.length > 220) throw new Error("cierre fuera de rango");
+  if (pausa.some((p) => p.length < 8)) throw new Error("pausa fuera de rango");
+  if (cierre.length < 10) throw new Error("cierre fuera de rango");
 
   return { micro, intencion, imagen, pausa, cierre };
 }
 
+const splitKeys = (value) =>
+  String(value ?? "")
+    .split(/[\s,;]+/)
+    .map((k) => k.trim())
+    .filter((k) => k.length > 8);
+
 export function availableProviders(env) {
-  const list = PROVIDERS.filter((p) => typeof env[p.env] === "string" && env[p.env].trim().length > 8).map(
-    (p) => ({ ...p, model: env[`${p.id.toUpperCase()}_MODEL`] || p.model }),
-  );
-  if (env.CUSTOM_API_KEY && env.CUSTOM_BASE_URL && env.CUSTOM_MODEL) {
-    list.push({
-      id: "custom",
-      kind: "openai",
-      env: "CUSTOM_API_KEY",
-      baseUrl: env.CUSTOM_BASE_URL,
-      model: env.CUSTOM_MODEL,
-    });
+  const groups = [];
+  for (const p of PROVIDERS) {
+    const keys = splitKeys(env[p.env]);
+    if (!keys.length) continue;
+    groups.push({ ...p, model: env[`${p.id.toUpperCase()}_MODEL`] || p.model, keys });
   }
-  return list;
+  if (env.CUSTOM_API_KEY && env.CUSTOM_BASE_URL && env.CUSTOM_MODEL) {
+    const keys = splitKeys(env.CUSTOM_API_KEY);
+    if (keys.length) {
+      groups.push({
+        id: "custom",
+        kind: "openai",
+        env: "CUSTOM_API_KEY",
+        baseUrl: env.CUSTOM_BASE_URL,
+        model: env.CUSTOM_MODEL,
+        keys,
+      });
+    }
+  }
+  return groups;
 }
 
 export function rotationOrder(length, counter) {
@@ -240,7 +312,7 @@ async function callOpenAI(provider, key, prompt, fetchImpl) {
     body: JSON.stringify({
       model: provider.model,
       temperature: 0.95,
-      max_tokens: 900,
+      max_tokens: 2500,
       messages: [
         { role: "system", content: prompt.system },
         { role: "user", content: prompt.user },
@@ -250,7 +322,8 @@ async function callOpenAI(provider, key, prompt, fetchImpl) {
   });
   if (!res.ok) throw new Error(`${provider.id} HTTP ${res.status}: ${(await res.text()).slice(0, 180)}`);
   const data = await res.json();
-  const text = data?.choices?.[0]?.message?.content;
+  const raw = data?.choices?.[0]?.message?.content;
+  const text = Array.isArray(raw) ? raw.map((p) => (typeof p === "string" ? p : p?.text || "")).join("") : raw;
   if (!text) throw new Error(`${provider.id} sin contenido`);
   return text;
 }
@@ -265,7 +338,7 @@ async function callAnthropic(provider, key, prompt, fetchImpl) {
     },
     body: JSON.stringify({
       model: provider.model,
-      max_tokens: 900,
+      max_tokens: 2500,
       temperature: 0.95,
       system: prompt.system,
       messages: [{ role: "user", content: prompt.user }],
@@ -280,29 +353,52 @@ async function callAnthropic(provider, key, prompt, fetchImpl) {
 }
 
 export async function generateIntention({ env, recent = [], now = new Date(), counter = 0, fetchImpl = fetch }) {
-  const providers = availableProviders(env);
-  if (!providers.length) {
+  const groups = availableProviders(env);
+  if (!groups.length) {
     return { ok: false, error: "sin-proveedores", attempts: [] };
   }
-  const order = rotationOrder(providers.length, counter);
+  const order = rotationOrder(groups.length, counter);
   const attempts = [];
   const prompt = buildPrompt({ now, recent });
+  const MAX_KEYS = 1;
+  const MAX_TOTAL = 8;
+  let total = 0;
 
   for (const idx of order) {
-    const provider = providers[idx];
-    const key = env[provider.env];
-    const started = Date.now();
-    try {
-      const text =
-        provider.kind === "anthropic"
-          ? await callAnthropic(provider, key, prompt, fetchImpl)
-          : await callOpenAI(provider, key, prompt, fetchImpl);
-      const data = normalizeGeneration(parseModelJson(text));
-      attempts.push({ provider: provider.id, ok: true, ms: Date.now() - started });
-      return { ok: true, data, provider: provider.id, model: provider.model, attempts, prompt, seed: prompt.seed };
-    } catch (err) {
-      attempts.push({ provider: provider.id, ok: false, ms: Date.now() - started, error: String(err.message || err) });
+    const group = groups[idx];
+    const models = [group.model, ...(group.fallbackModels || [])].filter((m, i, a) => m && a.indexOf(m) === i);
+    const start = (((Number(counter) || 0) % group.keys.length) + group.keys.length) % group.keys.length;
+    const keyTries = Math.min(MAX_KEYS, group.keys.length);
+
+    for (let keyIdx = 0; keyIdx < keyTries; keyIdx++) {
+      const key = group.keys[(start + keyIdx) % group.keys.length];
+      for (const model of models) {
+        if (total >= MAX_TOTAL) break;
+        total++;
+        const started = Date.now();
+        try {
+          const call = { ...group, model };
+          const text =
+            group.kind === "anthropic"
+              ? await callAnthropic(call, key, prompt, fetchImpl)
+              : await callOpenAI(call, key, prompt, fetchImpl);
+          const data = normalizeGeneration(parseModelJson(text));
+          attempts.push({ provider: group.id, model, key: keyIdx + 1, ok: true, ms: Date.now() - started });
+          return { ok: true, data, provider: group.id, model, attempts, prompt, seed: prompt.seed };
+        } catch (err) {
+          attempts.push({
+            provider: group.id,
+            model,
+            key: keyIdx + 1,
+            ok: false,
+            ms: Date.now() - started,
+            error: String((err && err.message) || err).slice(0, 160),
+          });
+        }
+      }
+      if (total >= MAX_TOTAL) break;
     }
+    if (total >= MAX_TOTAL) break;
   }
   return { ok: false, error: "todos-fallaron", attempts };
 }

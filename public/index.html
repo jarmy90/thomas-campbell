@@ -1,9 +1,9 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>IntenciÃ³n Â· Hombro de Javier</title>
+<title>Intención · Hombro de Javier</title>
 <meta name="theme-color" content="#0b1220">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -63,7 +63,7 @@ input[type=text],input[type=password],textarea{width:100%;background:#070d17;bor
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="brand">IntenciÃ³n asistida Â· hombro derecho</div>
+    <div class="brand">Intención asistida · hombro derecho</div>
     <div class="stamp"><span id="stateDot" class="dot off"></span><span id="stateText">conectando</span><br><span id="clock">â€”</span></div>
   </div>
 
@@ -80,15 +80,15 @@ input[type=text],input[type=password],textarea{width:100%;background:#070d17;bor
     <div class="row">
       <button class="primary" id="startPause">Pausa 90 s</button>
       <button class="ghost" id="refresh">Ver la actual</button>
-      <button class="ghost" id="generate">IntenciÃ³n ahora</button>
+      <button class="ghost" id="generate">Intención ahora</button>
     </div>
 
     <div id="tokenBox" class="hide" style="margin-top:14px">
-      <input type="password" id="tokenInput" placeholder="Clave de generaciÃ³n manual" autocomplete="off">
+      <input type="password" id="tokenInput" placeholder="Clave de generación manual" autocomplete="off">
       <div class="row" style="margin-top:10px">
         <button class="ghost" id="saveToken">Guardar en este dispositivo</button>
       </div>
-      <div class="warn">La clave se guarda solo en este navegador y viaja al Worker para autorizar una generaciÃ³n.</div>
+      <div class="warn">La clave se guarda solo en este navegador y viaja al Worker para autorizar una generación.</div>
     </div>
 
     <div class="meta">
@@ -111,7 +111,7 @@ input[type=text],input[type=password],textarea{width:100%;background:#070d17;bor
     </section>
 
     <section class="panel">
-      <h2>Ãšltimas intenciones</h2>
+      <h2>Últimas intenciones</h2>
       <div class="history" id="history"><div class="hitem">Cargandoâ€¦</div></div>
       <div class="row" style="margin-top:12px"><button class="mini" id="loadHistory">Actualizar</button></div>
     </section>
@@ -119,8 +119,8 @@ input[type=text],input[type=password],textarea{width:100%;background:#070d17;bor
 
   <p class="foot">
     El texto lo genera una IA en el momento, con una voz estable y desde cero: no es una plantilla repetida.
-    Es una herramienta simbÃ³lica para enfocar tu propia intenciÃ³n. No afirma conciencia propia ni poder curativo, no promete curaciÃ³n
-    y no sustituye valoraciÃ³n mÃ©dica, fisioterapia ni tratamiento.
+    Es una herramienta simbólica para enfocar tu propia intención. No afirma conciencia propia ni poder curativo, no promete curación
+    y no sustituye valoración médica, fisioterapia ni tratamiento.
   </p>
 </div>
 
@@ -173,10 +173,10 @@ function render(item) {
     li.textContent = line;
     list.appendChild(li);
   });
-  $("tagOrigen").textContent = "origen " + (item.origen || "â€”") + (item.modelo ? " Â· " + item.modelo : "");
-  $("tagFecha").textContent = relTime(item.generadoEn) + " Â· " + (item.fechaLocal || "");
+  $("tagOrigen").textContent = "origen " + (item.origen || "â€”") + (item.modelo ? " · " + item.modelo : "");
+  $("tagFecha").textContent = relTime(item.generadoEn) + " · " + (item.fechaLocal || "");
   $("tagFase").textContent = "fase " + (item.fase || "â€”");
-  if (item.aviso) showError("GeneraciÃ³n en reserva local (" + item.aviso + "). Revisa las APIs configuradas.");
+  if (item.aviso) showError("Generación en reserva local (" + item.aviso + "). Revisa las APIs configuradas.");
   else showError("");
   store.saveCache(item);
   window.__current = item;
@@ -187,12 +187,12 @@ async function loadCurrent() {
     const data = await res.json();
     if (!data.ok || !data.intencion) throw new Error(data.error || "sin datos");
     setState(true, "activo");
-    if (data.servidor) $("clock").textContent = data.servidor.fecha + " Â· " + data.servidor.hora;
+    if (data.servidor) $("clock").textContent = data.servidor.fecha + " · " + data.servidor.hora;
     render(data.intencion);
   } catch (err) {
-    setState(false, "sin conexiÃ³n");
+    setState(false, "sin conexión");
     const cached = store.cache();
-    if (cached) { render(cached); showError("Mostrando la Ãºltima copia guardada en este dispositivo."); }
+    if (cached) { render(cached); showError("Mostrando la última copia guardada en este dispositivo."); }
     else showError("No se pudo cargar. " + err.message);
   }
 }
@@ -207,14 +207,14 @@ async function generateNow() {
     if (res.status === 401) { $("tokenBox").classList.remove("hide"); throw new Error("Clave incorrecta."); }
     if (!data.ok) throw new Error(data.error || "error");
     render(data.intencion);
-    if (data.reutilizada) showError("Se mantiene la intenciÃ³n reciente. PodrÃ¡s generar otra en " + Math.ceil(data.esperaMs / 1000) + " s.");
+    if (data.reutilizada) showError("Se mantiene la intención reciente. Podrás generar otra en " + Math.ceil(data.esperaMs / 1000) + " s.");
     else showError("");
     loadHistory();
   } catch (err) {
     showError(err.message);
   } finally {
     $("generate").disabled = false;
-    $("generate").textContent = "IntenciÃ³n ahora";
+    $("generate").textContent = "Intención ahora";
   }
 }
 async function loadHistory() {
@@ -223,13 +223,13 @@ async function loadHistory() {
     const data = await res.json();
     const box = $("history");
     box.innerHTML = "";
-    if (!data.ok || !data.items || !data.items.length) { box.innerHTML = '<div class="hitem">AÃºn no hay intenciones guardadas.</div>'; return; }
+    if (!data.ok || !data.items || !data.items.length) { box.innerHTML = '<div class="hitem">Aún no hay intenciones guardadas.</div>'; return; }
     data.items.forEach((item) => {
       const div = document.createElement("div");
       div.className = "hitem";
       div.textContent = item.micro;
       const s = document.createElement("span");
-      s.textContent = relTime(item.generadoEn) + " Â· " + (item.origen || "") + " Â· " + (item.fase || "");
+      s.textContent = relTime(item.generadoEn) + " · " + (item.origen || "") + " · " + (item.fase || "");
       div.appendChild(s);
       div.onclick = () => { render(item); window.scrollTo({ top: 0, behavior: "smooth" }); };
       box.appendChild(div);
