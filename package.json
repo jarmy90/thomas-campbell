@@ -1,0 +1,20 @@
+{
+  "name": "thomas-campbell",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Intención asistida para el hombro derecho de Javier: Worker en Cloudflare con cron cada 3 h y PWA para consultarla.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/lib.test.js test/worker.test.js",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "^4.168.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261123.1": true,
+    "esbuild@0.28.2": true
+  }
+}

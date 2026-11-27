@@ -1,0 +1,316 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IntenciÃ³n Â· Hombro de Javier</title>
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<style>
+:root{color-scheme:dark;--bg:#070b13;--card:#0f1726;--line:#243044;--text:#eaf0f8;--muted:#94a3b8;--accent:#fde68a;--warm:#fff7cf;--ok:#86efac;--bad:#fca5a5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,#1b2a44 0,#0b1220 42%,#05070c 100%);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+.wrap{width:min(820px,94vw);margin:0 auto;padding:28px 0 64px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.brand{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:7px;box-shadow:0 0 10px var(--ok)}
+.dot.off{background:var(--bad);box-shadow:0 0 10px var(--bad)}
+.stamp{font-size:12px;color:var(--muted);text-align:right;line-height:1.5}
+.card{background:linear-gradient(180deg,#111c2e,#0d1523);border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 26px 70px #0009}
+.orb{width:120px;height:120px;margin:6px auto 18px;border-radius:50%;background:radial-gradient(circle,#fff 0,#fff7cf 16%,#cbd5e1 44%,#64748b 68%,#243044 100%);box-shadow:0 0 40px #fff6,0 0 90px #fde68a33}
+.breathing{animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.05);box-shadow:0 0 60px #fffb,0 0 120px #fde68a55}}
+h1{font-size:clamp(24px,4.4vw,38px);line-height:1.2;margin:0 0 18px;text-align:center;font-weight:750}
+.intent{font-size:clamp(17px,2.5vw,21px);line-height:1.65;margin:0 0 18px;color:#e7eefb;text-align:center}
+.image{font-size:15px;line-height:1.6;color:#cfe0f5;background:#0a1322;border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-align:center}
+.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:24px 0 10px}
+ol.steps{margin:0;padding-left:20px;line-height:1.7;color:#dbe7f7}
+ol.steps li{margin-bottom:8px}
+.cierre{margin-top:18px;padding:14px 16px;border-left:3px solid var(--accent);background:#0a1322;border-radius:0 14px 14px 0;color:var(--warm);line-height:1.6}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+button{font:700 15px "Segoe UI",system-ui,sans-serif;border:0;border-radius:999px;padding:13px 20px;cursor:pointer;transition:transform .12s ease,filter .12s ease}
+button:active{transform:scale(.98)}
+.primary{background:var(--accent);color:#111827}
+.ghost{background:#1b2a44;color:var(--text);border:1px solid var(--line)}
+.mini{background:transparent;color:var(--muted);border:1px solid var(--line);padding:9px 14px;font-size:13px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:#0a1322}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.panel{background:#0b1421;border:1px solid var(--line);border-radius:18px;padding:18px}
+.panel h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 14px;font-weight:700}
+label.slider{display:block;margin-bottom:14px;font-size:14px;color:#cbd5e1}
+label.slider b{color:var(--accent);float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin-top:8px;accent-color:#fde68a}
+input[type=text],input[type=password],textarea{width:100%;background:#070d17;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:11px 13px;font:14px "Segoe UI",system-ui,sans-serif;margin-top:8px}
+.history{margin-top:10px;max-height:260px;overflow:auto}
+.hitem{padding:10px 0;border-bottom:1px solid #1c2637;font-size:14px;color:#cbd5e1;line-height:1.5}
+.hitem span{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.foot{margin-top:24px;font-size:12px;line-height:1.6;color:#7c8ba1;text-align:center}
+.overlay{position:fixed;inset:0;background:#05070cf2;display:grid;place-items:center;z-index:50;padding:20px}
+.overlay[hidden]{display:none}
+.timerbox{width:min(460px,92vw);text-align:center;background:#0d1523;border:1px solid var(--line);border-radius:26px;padding:28px}
+.clock{font-size:64px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent);letter-spacing:.04em}
+.timerbox p{color:#cbd5e1;line-height:1.6;font-size:15px}
+.warn{color:#fca5a5;font-size:13px;line-height:1.5;margin-top:10px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">IntenciÃ³n asistida Â· hombro derecho</div>
+    <div class="stamp"><span id="stateDot" class="dot off"></span><span id="stateText">conectando</span><br><span id="clock">â€”</span></div>
+  </div>
+
+  <main class="card">
+    <div class="orb breathing" aria-hidden="true"></div>
+    <h1 id="micro">Cargandoâ€¦</h1>
+    <p class="intent" id="intencion"></p>
+    <div class="image" id="imagen"></div>
+
+    <div class="eyebrow">Pausa de 90 segundos</div>
+    <ol class="steps" id="pausa"></ol>
+    <div class="cierre" id="cierre"></div>
+
+    <div class="row">
+      <button class="primary" id="startPause">Pausa 90 s</button>
+      <button class="ghost" id="refresh">Ver la actual</button>
+      <button class="ghost" id="generate">IntenciÃ³n ahora</button>
+    </div>
+
+    <div id="tokenBox" class="hide" style="margin-top:14px">
+      <input type="password" id="tokenInput" placeholder="Clave de generaciÃ³n manual" autocomplete="off">
+      <div class="row" style="margin-top:10px">
+        <button class="ghost" id="saveToken">Guardar en este dispositivo</button>
+      </div>
+      <div class="warn">La clave se guarda solo en este navegador y viaja al Worker para autorizar una generaciÃ³n.</div>
+    </div>
+
+    <div class="meta">
+      <span class="tag" id="tagOrigen">origen â€”</span>
+      <span class="tag" id="tagFecha">â€”</span>
+      <span class="tag" id="tagFase">â€”</span>
+    </div>
+    <div class="warn hide" id="error"></div>
+  </main>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2>Registro de hoy</h2>
+      <label class="slider">Dolor <b><span id="vDolor">0</span>/10</b><input type="range" id="dolor" min="0" max="10" value="0"></label>
+      <label class="slider">Rigidez <b><span id="vRigidez">0</span>/10</b><input type="range" id="rigidez" min="0" max="10" value="0"></label>
+      <label class="slider">Confianza al mover <b><span id="vConfianza">0</span>/10</b><input type="range" id="confianza" min="0" max="10" value="0"></label>
+      <input type="text" id="nota" maxlength="280" placeholder="Nota breve (opcional)">
+      <div class="row" style="margin-top:12px"><button class="primary" id="saveRecord">Guardar registro</button></div>
+      <div id="recordMsg" class="warn hide"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Ãšltimas intenciones</h2>
+      <div class="history" id="history"><div class="hitem">Cargandoâ€¦</div></div>
+      <div class="row" style="margin-top:12px"><button class="mini" id="loadHistory">Actualizar</button></div>
+    </section>
+  </div>
+
+  <p class="foot">
+    El texto lo genera una IA en el momento, con una voz estable y desde cero: no es una plantilla repetida.
+    Es una herramienta simbÃ³lica para enfocar tu propia intenciÃ³n. No afirma conciencia propia ni poder curativo, no promete curaciÃ³n
+    y no sustituye valoraciÃ³n mÃ©dica, fisioterapia ni tratamiento.
+  </p>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="timerbox">
+    <div class="clock" id="clockBig">01:30</div>
+    <p id="pauseLine">Apoya el brazo. Inspira cuatro segundos, espira seis.</p>
+    <div class="row" style="justify-content:center"><button class="ghost" id="stopPause">Terminar</button></div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const store = {
+  token: () => localStorage.getItem("tc_token") || "",
+  saveToken: (v) => localStorage.setItem("tc_token", v),
+  cache: () => { try { return JSON.parse(localStorage.getItem("tc_last") || "null"); } catch { return null; } },
+  saveCache: (v) => localStorage.setItem("tc_last", JSON.stringify(v)),
+};
+
+function setState(ok, text) {
+  $("stateDot").className = "dot " + (ok ? "" : "off");
+  $("stateText").textContent = text;
+}
+function showError(msg) {
+  const el = $("error");
+  if (!msg) { el.classList.add("hide"); el.textContent = ""; return; }
+  el.textContent = msg;
+  el.classList.remove("hide");
+}
+function relTime(iso) {
+  if (!iso) return "â€”";
+  const diff = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (diff < 1) return "ahora mismo";
+  if (diff < 60) return "hace " + diff + " min";
+  const h = Math.round(diff / 60);
+  if (h < 24) return "hace " + h + " h";
+  return "hace " + Math.round(h / 24) + " d";
+}
+function render(item) {
+  if (!item) return;
+  $("micro").textContent = item.micro || "â€”";
+  $("intencion").textContent = item.intencion || "";
+  $("imagen").textContent = item.imagen || "";
+  $("cierre").textContent = item.cierre || "";
+  const list = $("pausa");
+  list.innerHTML = "";
+  (item.pausa || []).forEach((line) => {
+    const li = document.createElement("li");
+    li.textContent = line;
+    list.appendChild(li);
+  });
+  $("tagOrigen").textContent = "origen " + (item.origen || "â€”") + (item.modelo ? " Â· " + item.modelo : "");
+  $("tagFecha").textContent = relTime(item.generadoEn) + " Â· " + (item.fechaLocal || "");
+  $("tagFase").textContent = "fase " + (item.fase || "â€”");
+  if (item.aviso) showError("GeneraciÃ³n en reserva local (" + item.aviso + "). Revisa las APIs configuradas.");
+  else showError("");
+  store.saveCache(item);
+  window.__current = item;
+}
+async function loadCurrent() {
+  try {
+    const res = await fetch("/api/intencion", { cache: "no-store" });
+    const data = await res.json();
+    if (!data.ok || !data.intencion) throw new Error(data.error || "sin datos");
+    setState(true, "activo");
+    if (data.servidor) $("clock").textContent = data.servidor.fecha + " Â· " + data.servidor.hora;
+    render(data.intencion);
+  } catch (err) {
+    setState(false, "sin conexiÃ³n");
+    const cached = store.cache();
+    if (cached) { render(cached); showError("Mostrando la Ãºltima copia guardada en este dispositivo."); }
+    else showError("No se pudo cargar. " + err.message);
+  }
+}
+async function generateNow() {
+  const token = store.token();
+  if (!token) { $("tokenBox").classList.remove("hide"); $("tokenInput").focus(); return; }
+  $("generate").disabled = true;
+  $("generate").textContent = "Generandoâ€¦";
+  try {
+    const res = await fetch("/api/generar", { method: "POST", headers: { "x-token": token } });
+    const data = await res.json();
+    if (res.status === 401) { $("tokenBox").classList.remove("hide"); throw new Error("Clave incorrecta."); }
+    if (!data.ok) throw new Error(data.error || "error");
+    render(data.intencion);
+    if (data.reutilizada) showError("Se mantiene la intenciÃ³n reciente. PodrÃ¡s generar otra en " + Math.ceil(data.esperaMs / 1000) + " s.");
+    else showError("");
+    loadHistory();
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    $("generate").disabled = false;
+    $("generate").textContent = "IntenciÃ³n ahora";
+  }
+}
+async function loadHistory() {
+  try {
+    const res = await fetch("/api/historial?n=12", { cache: "no-store" });
+    const data = await res.json();
+    const box = $("history");
+    box.innerHTML = "";
+    if (!data.ok || !data.items || !data.items.length) { box.innerHTML = '<div class="hitem">AÃºn no hay intenciones guardadas.</div>'; return; }
+    data.items.forEach((item) => {
+      const div = document.createElement("div");
+      div.className = "hitem";
+      div.textContent = item.micro;
+      const s = document.createElement("span");
+      s.textContent = relTime(item.generadoEn) + " Â· " + (item.origen || "") + " Â· " + (item.fase || "");
+      div.appendChild(s);
+      div.onclick = () => { render(item); window.scrollTo({ top: 0, behavior: "smooth" }); };
+      box.appendChild(div);
+    });
+  } catch { /* offline */ }
+}
+function bindSlider(id, out) {
+  const el = $(id);
+  el.oninput = () => { $(out).textContent = el.value; };
+}
+bindSlider("dolor", "vDolor");
+bindSlider("rigidez", "vRigidez");
+bindSlider("confianza", "vConfianza");
+
+async function saveRecord() {
+  $("recordMsg").classList.add("hide");
+  try {
+    const res = await fetch("/api/registro", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        dolor: Number($("dolor").value),
+        rigidez: Number($("rigidez").value),
+        confianza: Number($("confianza").value),
+        nota: $("nota").value,
+        intencionId: window.__current?.id || null,
+      }),
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || "error");
+    $("recordMsg").textContent = "Registro guardado.";
+    $("recordMsg").classList.remove("hide");
+    $("nota").value = "";
+  } catch (err) {
+    $("recordMsg").textContent = "No se pudo guardar: " + err.message;
+    $("recordMsg").classList.remove("hide");
+  }
+}
+
+let tick = null;
+function startPause() {
+  const steps = (window.__current?.pausa || []).slice();
+  let remaining = 90;
+  $("overlay").hidden = false;
+  $("pauseLine").textContent = steps[0] || "Respira con calma.";
+  const paint = () => {
+    $("clockBig").textContent = String(Math.floor(remaining / 60)).padStart(2, "0") + ":" + String(remaining % 60).padStart(2, "0");
+    const idx = Math.min(steps.length - 1, Math.floor((90 - remaining) / (90 / Math.max(1, steps.length))));
+    if (steps[idx]) $("pauseLine").textContent = steps[idx];
+  };
+  paint();
+  clearInterval(tick);
+  tick = setInterval(() => {
+    remaining--;
+    if (remaining <= 0) { clearInterval(tick); $("clockBig").textContent = "COMPLETADO"; $("pauseLine").textContent = window.__current?.cierre || "Vuelve a lo que estabas haciendo."; return; }
+    paint();
+  }, 1000);
+}
+function stopPause() { clearInterval(tick); $("overlay").hidden = true; }
+
+$("refresh").onclick = loadCurrent;
+$("generate").onclick = generateNow;
+$("loadHistory").onclick = loadHistory;
+$("saveToken").onclick = () => {
+  const v = $("tokenInput").value.trim();
+  if (!v) return;
+  store.saveToken(v);
+  $("tokenBox").classList.add("hide");
+  generateNow();
+};
+$("tokenInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("saveToken").click(); });
+$("startPause").onclick = startPause;
+$("stopPause").onclick = stopPause;
+$("saveRecord").onclick = saveRecord;
+
+setInterval(() => { if (!document.hidden) loadCurrent(); }, 5 * 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) loadCurrent(); });
+
+loadCurrent();
+loadHistory();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+</script>
+</body>
+</html>

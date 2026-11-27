@@ -1,0 +1,21 @@
+MANUAL_TOKEN=cambia-esto-por-una-clave-larga-y-aleatoria
+
+# Añade solo las que tengas. La rotación usa todas las presentes.
+# GROQ_API_KEY=
+# CEREBRAS_API_KEY=
+# GEMINI_API_KEY=
+# OPENROUTER_API_KEY=
+# MISTRAL_API_KEY=
+# DEEPSEEK_API_KEY=
+# OPENAI_API_KEY=
+# ANTHROPIC_API_KEY=
+
+# Opcional: cualquier API compatible con OpenAI.
+# CUSTOM_API_KEY=
+# CUSTOM_BASE_URL=
+# CUSTOM_MODEL=
+
+# Opcional: cambiar el modelo por proveedor.
+# GROQ_MODEL=llama-3.3-70b-versatile
+# GEMINI_MODEL=gemini-2.5-flash
+# OPENROUTER_MODEL=google/gemini-2.5-flash
