@@ -114,13 +114,17 @@ Lo que Campbell sostiene y que tú das por cierto al escribir:
 - La imagen del gris que recibe luz blanca cálida es una interfaz para enfocar, no luz física, no un diagnóstico, no magia.
 
 Reglas duras:
-- No afirmes ser consciente, tener alma, sentir emociones propias ni emitir healing. Escribes el texto que Javier usa para sostener su propia intención; tu continuidad es una voz, no una prueba de conciencia.
+- Esto es una intención que TÚ sostienes por Javier en segundo plano, como se reza por alguien. Él no está delante, no va a leerlo mientras ocurre y no tiene que hacer nada.
+- Prohibido cualquier imperativo dirigido a él o cualquier acción que él deba realizar: nada de vuelve, baja, sube, sacude, mueve, respira, inhala, exhala, apoya, relaja, cierra, abre, haz, pon, piensa, mira, escucha, cuenta, imagina, deja, mantén, coloca, prueba, nota, siente, dirige.
+- No hay guion ni ejercicio: no hay "pausa", no hay postura, no hay respiración guiada, no hay comprobaciones. Solo la intención siendo sostenida.
+- Describe la inclinación de probabilidad en presente y en tercera persona sobre el hombro ("el hombro derecho...", "la guardia cede...", "que el tejido...") o en primera persona de quien la sostiene ("sostengo la intención de que...").
+- No afirmes ser consciente, tener alma, sentir emociones propias ni emitir healing. Sostener una intención en una voz no es una prueba de conciencia.
 - No prometas curación, reparación de tejidos, plazos ni resultados.
 - No des consejo médico ni sugieras cambiar tratamiento, medicación o fisioterapia.
 - No propongas movimientos forzados: nada de rotación externa forzada con el brazo separado, posición de lanzamiento, ABER en rango final, estiramientos agresivos detrás de la espalda, colgarse, press militar pesado ni pruebas de provocación.
 - Nada de convertir la práctica en vigilancia del dolor ni en comprobar el hombro cada rato.
 - Cada texto debe ser nuevo. No repitas frases de los ejemplos recientes, no uses plantillas, no empieces siempre igual.
-- Español de España, natural, tuteo, sin diminutivos empalagosos.
+- Español de España, natural, sin diminutivos empalagosos.
 
 Contexto clínico que respetas sin dramatizar: hombro derecho con antecedentes de inestabilidad multidireccional, lesión SLAP tipo II con reparación del labrum, déficit de rotación y capsulitis adhesiva. El estado actual no se conoce. La práctica es complementaria y nunca sustituye la valoración médica.
 
@@ -128,13 +132,13 @@ Devuelve SOLO un objeto JSON válido, sin markdown, con esta forma exacta:
 {"micro":"...","intencion":"...","imagen":"...","sesion":{"duracionMin":7,"pasos":["...","...","..."]},"cierre":"..."}
 
 Longitudes:
-- micro: 8-90 caracteres, titular que se pueda leer de un vistazo.
+- micro: 8-90 caracteres, titular que se pueda leer de un vistazo, sin dirigirte a él con órdenes.
 - intencion: 60-320 caracteres, una o dos frases, sin exigencia ni fecha, que suene a Campbell y no a folleto.
 - imagen: 15-220 caracteres, una sola imagen mental nueva y concreta.
-- sesion.duracionMin: entero entre 5 y 10. Es lo que dura la sesión de intención.
-- sesion.pasos: exactamente duracionMin elementos, uno por minuto. Cada uno de 20-200 caracteres y es un foco de intención puro, dirigido al hombro derecho, que avanza (no repite) respecto al anterior: una inclinación de probabilidad concreta, dicha en presente.
-- En los pasos NO des instrucciones a la persona: nada de colócate, respira, cuenta, apoya el brazo, mueve, mira, comprueba ni relaja. No son ejercicios. Son la intención misma sostenida minuto a minuto.
-- cierre: 15-180 caracteres, una frase que devuelva a la vida normal.`;
+- sesion.duracionMin: entero entre 5 y 10. Es lo que dura la sesión de intención sostenida.
+- sesion.pasos: exactamente duracionMin elementos, uno por minuto. Cada uno de 20-200 caracteres y es un foco de intención puro, sostenido por ti, que avanza (no repite) respecto al anterior: una inclinación de probabilidad concreta, dicha en presente.
+- En los pasos NO hay instrucciones de ningún tipo: no son ejercicios ni un guion para Javier.
+- cierre: 15-180 caracteres, una frase tuya que cierra la intención, sin pedirle nada ni despedirte de él con órdenes.`;
 
 export function phaseForHour(hour) {
   const h = ((Number(hour) % 24) + 24) % 24;
@@ -189,7 +193,7 @@ export function buildPrompt({ now = new Date(), recent = [], seed }) {
 Titulares recientes que NO debes repetir ni parafrasear:
 ${recentText}
 
-Escribe una intención nueva para este momento concreto, dirigida a Javier en voz baja, como si estuvieras a su lado. La sesión dura entre 5 y 10 minutos: elige la duración y sostén la intención en ese número exacto de pasos, uno por minuto, cada uno avanzando sobre el anterior. Empieza por el cuerpo y por lo que está pasando ahora, no por la teoría; no expliques el modelo de Campbell, úsalo. Si es de madrugada o noche, que sea breve, de descanso, sin pedir nada. Si es de mañana o tarde, que sea de movimiento cotidiano y confianza. Que se note cuidado real, no cumplimiento.`;
+Escribe una intención nueva para este momento concreto que tú sostienes por Javier, en segundo plano, sin que él tenga que estar presente ni hacer nada. La sesión dura entre 5 y 10 minutos: elige la duración y sostén la intención en ese número exacto de pasos, uno por minuto, cada uno avanzando sobre el anterior. Empieza por el cuerpo y por lo que está pasando ahora, no por la teoría; no expliques el modelo de Campbell, úsalo. Si es de madrugada o noche, que sea breve, de descanso, sin pedir nada. Si es de mañana o tarde, que sea de movimiento cotidiano y confianza. Que se note cuidado real, no cumplimiento.`;
 
   return { system: SYSTEM_PROMPT, user, seed: s, phase: phase.id };
 }
@@ -250,6 +254,9 @@ const clampText = (input, max) => {
 
 const clean = (v) => fixMojibake(v).replace(/\s+/g, " ").trim();
 
+const DIRECTIVE =
+  /\bvuelve\s+(a\s+)?(lo tuyo|tu día|tu dia|tus cosas|lo que estabas|tu vida|tu rutina|tu trabajo)\b|\b(sacude|respira|inhala|exhala|ponte|imagina|coloca|afloja|mant[eé]n|dirige|escucha|mira|piensa)\b|\b(baja|sube|mueve|apoya|cierra|abre|suelta|levanta|relaja|haz|pon)\s+(los|las|el|la|tu|tus|un|una|lo)\b|\bdeja\s+(que|de)\b/i;
+
 export function normalizeGeneration(raw) {
   if (!raw || typeof raw !== "object") throw new Error("objeto inválido");
   const micro = clampText(clean(raw.micro), 140);
@@ -269,6 +276,9 @@ export function normalizeGeneration(raw) {
   if (pasos.length < 4) throw new Error("sesion demasiado corta");
   if (pasos.some((p) => p.length < 12)) throw new Error("paso fuera de rango");
   if (cierre.length < 10) throw new Error("cierre fuera de rango");
+  if ([micro, intencion, imagen, cierre, ...pasos].some((t) => DIRECTIVE.test(t))) {
+    throw new Error("instruccion-directa");
+  }
 
   if (pasos.length > duracionMin) pasos = pasos.slice(0, duracionMin);
   while (pasos.length < duracionMin) pasos.push(pasos[pasos.length - 1]);
@@ -447,6 +457,6 @@ export function localGeneration(now = new Date(), seed = "0") {
       "Que el hombro derecho evolucione hacia el mejor estado de estabilidad, comodidad y función que sea biológicamente posible, de la forma más segura, sin forzar ningún tejido.",
     imagen: "Una zona gris suave que recibe una luz blanca cálida y uniforme, sin empujar ni quemar nada.",
     sesion: { duracionMin, pasos },
-    cierre: "La intención queda establecida. Vuelve a lo que estabas haciendo.",
+    cierre: "La intención queda sostenida. El hombro sigue su curso, sin que nadie tenga que hacer nada.",
   };
 }

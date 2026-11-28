@@ -65,7 +65,7 @@ test("normalizeGeneration limpia espacios y rechaza textos fuera de rango", () =
     intencion: "Que el hombro derecho evolucione hacia el mejor estado posible, con calma y sin forzar ningún tejido hoy.",
     imagen: "Una zona gris suave que recibe una luz blanca cálida.",
     sesion: { duracionMin: 5, pasos: ["El hombro se asienta en su sitio.", "La guardia cede un grado.", "El movimiento encuentra menos resistencia.", "El apoyo vuelve a estar disponible.", "El resto del día se apoya en esa calma."] },
-    cierre: "Vuelve a lo que estabas haciendo.",
+    cierre: "La intención queda sostenida mientras el día sigue.",
   });
   assert.equal(ok.micro, "El hombro no tiene que demostrar nada");
   assert.equal(ok.sesion.pasos.length, 5);
@@ -87,6 +87,20 @@ test("localGeneration devuelve estructura válida y es determinista por semilla"
   const b = localGeneration(new Date("2026-11-27T03:00:00Z"), "seed-uno");
   assert.deepEqual(a, b);
   assert.ok(a.sesion.pasos.length >= 5);
+});
+
+test("normalizeGeneration rechaza cierres con ordenes a la persona", () => {
+  assert.throws(
+    () =>
+      normalizeGeneration({
+        micro: "El hombro descansa en su sitio",
+        intencion: "Que el hombro derecho encuentre el mejor estado de estabilidad que su biologia permita hoy, sin forzar nada.",
+        imagen: "Una zona gris suave que recibe una luz blanca calida.",
+        sesion: { duracionMin: 5, pasos: ["El hombro se asienta.", "La guardia cede un grado.", "El tejido descansa.", "El apoyo vuelve.", "El dia sigue su curso."] },
+        cierre: "Baja los brazos, sacude las manos y vuelve a lo tuyo.",
+      }),
+    /instruccion-directa/,
+  );
 });
 
 test("fixMojibake repara UTF-8 mal decodificado", () => {

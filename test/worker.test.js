@@ -41,7 +41,7 @@ const GOOD = JSON.stringify({
       "El resto del día se apoya en esa estabilidad tranquila.",
     ],
   },
-  cierre: "La intención queda establecida. Vuelve a tu día.",
+  cierre: "La intención queda sostenida. El hombro sigue su curso.",
 });
 
 const call = (path, init = {}) => worker.fetch(new Request("https://ejemplo.test" + path, init), makeEnv());
