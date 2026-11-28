@@ -64,12 +64,13 @@ test("normalizeGeneration limpia espacios y rechaza textos fuera de rango", () =
     micro: "  El hombro no tiene que demostrar nada  ",
     intencion: "Que el hombro derecho evolucione hacia el mejor estado posible, con calma y sin forzar ningún tejido hoy.",
     imagen: "Una zona gris suave que recibe una luz blanca cálida.",
-    pausa: ["Apoya el brazo y respira.", "Mira el hombro por dentro.", "Deja que la luz se extienda."],
+    sesion: { duracionMin: 5, pasos: ["El hombro se asienta en su sitio.", "La guardia cede un grado.", "El movimiento encuentra menos resistencia.", "El apoyo vuelve a estar disponible.", "El resto del día se apoya en esa calma."] },
     cierre: "Vuelve a lo que estabas haciendo.",
   });
   assert.equal(ok.micro, "El hombro no tiene que demostrar nada");
-  assert.equal(ok.pausa.length, 3);
-  assert.throws(() => normalizeGeneration({ micro: "corto", intencion: "x", imagen: "y", pausa: [], cierre: "z" }));
+  assert.equal(ok.sesion.pasos.length, 5);
+  assert.equal(ok.sesion.duracionMin, 5);
+  assert.throws(() => normalizeGeneration({ micro: "corto", intencion: "x", imagen: "y", sesion: {}, cierre: "z" }));
 });
 
 test("buildPrompt incluye hora, fase, semilla y evita repetir recientes", () => {
@@ -85,8 +86,7 @@ test("localGeneration devuelve estructura válida y es determinista por semilla"
   const a = localGeneration(new Date("2026-11-27T03:00:00Z"), "seed-uno");
   const b = localGeneration(new Date("2026-11-27T03:00:00Z"), "seed-uno");
   assert.deepEqual(a, b);
-  assert.ok(a.pausa.length >= 3);
-  assert.ok(a.pausa.some((l) => /No pidas nada/.test(l)));
+  assert.ok(a.sesion.pasos.length >= 5);
 });
 
 test("fixMojibake repara UTF-8 mal decodificado", () => {
@@ -100,11 +100,12 @@ test("normalizeGeneration recorta en vez de rechazar textos largos", () => {
     micro: "Un titular corto",
     intencion: long,
     imagen: long,
-    pausa: [long, long, long],
+    sesion: { duracionMin: 5, pasos: [long, long, long, long, long] },
     cierre: long,
   });
   assert.ok(out.intencion.length <= 521);
   assert.ok(out.imagen.length <= 421);
   assert.ok(out.cierre.length <= 281);
-  assert.ok(out.pausa.every((p) => p.length <= 341));
+  assert.ok(out.sesion.pasos.every((p) => p.length <= 241));
+  assert.equal(out.sesion.pasos.length, 5);
 });

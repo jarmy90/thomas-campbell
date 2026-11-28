@@ -125,13 +125,15 @@ Reglas duras:
 Contexto clínico que respetas sin dramatizar: hombro derecho con antecedentes de inestabilidad multidireccional, lesión SLAP tipo II con reparación del labrum, déficit de rotación y capsulitis adhesiva. El estado actual no se conoce. La práctica es complementaria y nunca sustituye la valoración médica.
 
 Devuelve SOLO un objeto JSON válido, sin markdown, con esta forma exacta:
-{"micro":"...","intencion":"...","imagen":"...","pausa":["...","...","...","..."],"cierre":"..."}
+{"micro":"...","intencion":"...","imagen":"...","sesion":{"duracionMin":7,"pasos":["...","...","..."]},"cierre":"..."}
 
 Longitudes:
 - micro: 8-90 caracteres, titular que se pueda leer de un vistazo.
 - intencion: 60-320 caracteres, una o dos frases, sin exigencia ni fecha, que suene a Campbell y no a folleto.
 - imagen: 15-220 caracteres, una sola imagen mental nueva y concreta.
-- pausa: entre 3 y 6 elementos, cada uno de 10-220 caracteres, instrucciones para 90 segundos.
+- sesion.duracionMin: entero entre 5 y 10. Es lo que dura la sesión de intención.
+- sesion.pasos: exactamente duracionMin elementos, uno por minuto. Cada uno de 20-200 caracteres y es un foco de intención puro, dirigido al hombro derecho, que avanza (no repite) respecto al anterior: una inclinación de probabilidad concreta, dicha en presente.
+- En los pasos NO des instrucciones a la persona: nada de colócate, respira, cuenta, apoya el brazo, mueve, mira, comprueba ni relaja. No son ejercicios. Son la intención misma sostenida minuto a minuto.
 - cierre: 15-180 caracteres, una frase que devuelva a la vida normal.`;
 
 export function phaseForHour(hour) {
@@ -187,7 +189,7 @@ export function buildPrompt({ now = new Date(), recent = [], seed }) {
 Titulares recientes que NO debes repetir ni parafrasear:
 ${recentText}
 
-Escribe una intención nueva para este momento concreto, dirigida a Javier en voz baja, como si estuvieras a su lado. Empieza por el cuerpo y por lo que está pasando ahora, no por la teoría; no expliques el modelo de Campbell, úsalo. Si es de madrugada o noche, que sea breve, de descanso, sin pedir nada. Si es de mañana o tarde, que sea de movimiento cotidiano y confianza. Que se note cuidado real, no cumplimiento.`;
+Escribe una intención nueva para este momento concreto, dirigida a Javier en voz baja, como si estuvieras a su lado. La sesión dura entre 5 y 10 minutos: elige la duración y sostén la intención en ese número exacto de pasos, uno por minuto, cada uno avanzando sobre el anterior. Empieza por el cuerpo y por lo que está pasando ahora, no por la teoría; no expliques el modelo de Campbell, úsalo. Si es de madrugada o noche, que sea breve, de descanso, sin pedir nada. Si es de mañana o tarde, que sea de movimiento cotidiano y confianza. Que se note cuidado real, no cumplimiento.`;
 
   return { system: SYSTEM_PROMPT, user, seed: s, phase: phase.id };
 }
@@ -254,17 +256,24 @@ export function normalizeGeneration(raw) {
   const intencion = clampText(clean(raw.intencion), 520);
   const imagen = clampText(clean(raw.imagen), 420);
   const cierre = clampText(clean(raw.cierre), 280);
-  const pausaRaw = Array.isArray(raw.pausa) ? raw.pausa : [raw.pausa];
-  const pausa = pausaRaw.map((p) => clampText(clean(p), 340)).filter(Boolean).slice(0, 6);
+
+  const sesRaw = raw.sesion && typeof raw.sesion === "object" ? raw.sesion : {};
+  const durRaw = Number(sesRaw.duracionMin);
+  const duracionMin = Number.isFinite(durRaw) ? Math.min(10, Math.max(5, Math.round(durRaw))) : 7;
+  const pasosRaw = Array.isArray(sesRaw.pasos) ? sesRaw.pasos : Array.isArray(raw.pausa) ? raw.pausa : [];
+  let pasos = pasosRaw.map((p) => clampText(clean(p), 240)).filter(Boolean).slice(0, 10);
 
   if (micro.length < 8) throw new Error("micro fuera de rango");
   if (intencion.length < 40) throw new Error("intencion fuera de rango");
   if (imagen.length < 10) throw new Error("imagen fuera de rango");
-  if (pausa.length < 3) throw new Error("pausa demasiado corta");
-  if (pausa.some((p) => p.length < 8)) throw new Error("pausa fuera de rango");
+  if (pasos.length < 4) throw new Error("sesion demasiado corta");
+  if (pasos.some((p) => p.length < 12)) throw new Error("paso fuera de rango");
   if (cierre.length < 10) throw new Error("cierre fuera de rango");
 
-  return { micro, intencion, imagen, pausa, cierre };
+  if (pasos.length > duracionMin) pasos = pasos.slice(0, duracionMin);
+  while (pasos.length < duracionMin) pasos.push(pasos[pasos.length - 1]);
+
+  return { micro, intencion, imagen, sesion: { duracionMin, pasos }, cierre };
 }
 
 const splitKeys = (value) =>
@@ -419,20 +428,25 @@ const LOCAL_MICROS = [
 ];
 
 export function localGeneration(now = new Date(), seed = "0") {
-  const { phase } = madridParts(now);
   const state = (Number.parseInt(seed, 36) || 7) >>> 0;
   const micro = LOCAL_MICROS[state % LOCAL_MICROS.length];
+  const duracionMin = 5 + (state % 4);
+  const base = [
+    "Que el hombro derecho se asiente en la posición que necesita.",
+    "Que la zona que hoy protege de más ceda un grado de guardia.",
+    "Que el movimiento pequeño de cada día encuentre menos resistencia.",
+    "Que la articulación reciba el apoyo que ya sabe dar.",
+    "Que el tejido recupere el tono tranquilo que le corresponde.",
+    "Que el brazo vuelva a sentirse parte del cuerpo, sin vigilancia.",
+    "Que el resto del día se apoye en esa estabilidad.",
+  ];
+  const pasos = Array.from({ length: duracionMin }, (_, i) => base[(state + i) % base.length]);
   return {
     micro,
     intencion:
       "Que el hombro derecho evolucione hacia el mejor estado de estabilidad, comodidad y función que sea biológicamente posible, de la forma más segura, sin forzar ningún tejido.",
     imagen: "Una zona gris suave que recibe una luz blanca cálida y uniforme, sin empujar ni quemar nada.",
-    pausa: [
-      "Apoya el brazo. Inspira cuatro segundos y espira seis.",
-      "Mira el hombro por dentro como un volumen gris tranquilo.",
-      "Deja que la luz blanca se extienda sola por esa zona.",
-      phase.id === "madrugada" || phase.id === "noche" ? "No pidas nada. Solo descanso." : "Imagina el gesto cómodo de la mano al hombro contrario.",
-    ],
+    sesion: { duracionMin, pasos },
     cierre: "La intención queda establecida. Vuelve a lo que estabas haciendo.",
   };
 }

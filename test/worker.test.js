@@ -31,7 +31,16 @@ const GOOD = JSON.stringify({
   micro: "Estabilidad antes que amplitud",
   intencion: "Que el hombro derecho encuentre hoy el mejor estado de comodidad y función que su biología permita, sin forzar nada.",
   imagen: "Una zona gris suave que recibe una luz blanca cálida y uniforme.",
-  pausa: ["Apoya el brazo y respira cuatro y seis.", "Mira el hombro como un volumen gris tranquilo.", "Deja que la luz se extienda sola."],
+  sesion: {
+    duracionMin: 5,
+    pasos: [
+      "El hombro derecho se asienta en el lugar que le corresponde.",
+      "La guardia que sobra cede un grado y el tejido descansa.",
+      "El movimiento pequeño de hoy encuentra menos resistencia.",
+      "El apoyo que el cuerpo ya sabe dar vuelve a estar disponible.",
+      "El resto del día se apoya en esa estabilidad tranquila.",
+    ],
+  },
   cierre: "La intención queda establecida. Vuelve a tu día.",
 });
 

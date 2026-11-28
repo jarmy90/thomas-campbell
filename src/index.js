@@ -3,6 +3,28 @@ import { availableProviders, generateIntention, localGeneration, madridParts } f
 const MAX_HISTORY = 200;
 const MAX_RECORDS = 500;
 const MANUAL_MIN_GAP_MS = 45_000;
+const CYCLE_MS = 3 * 60 * 60 * 1000;
+const CRON_MS = 3 * 60 * 60 * 1000;
+
+function nextRunAt(from = new Date()) {
+  const t = from.getTime();
+  const next = Math.floor(t / CRON_MS) * CRON_MS + CRON_MS;
+  const d = new Date(next);
+  const m = madridParts(d);
+  return { iso: d.toISOString(), fechaLocal: `${m.fecha} ${m.hora}`, enMs: Math.max(0, next - t) };
+}
+
+function sesionState(entry, now = new Date()) {
+  const s = entry?.sesion;
+  if (!s || !s.inicio || !s.fin) return null;
+  const t = now.getTime();
+  const inicio = new Date(s.inicio).getTime();
+  const fin = new Date(s.fin).getTime();
+  const dur = Math.max(1, Math.round((fin - inicio) / 60_000));
+  const enCurso = t >= inicio && t < fin;
+  const minuto = enCurso ? Math.min(dur, Math.floor((t - inicio) / 60_000) + 1) : null;
+  return { inicio: s.inicio, fin: s.fin, duracionMin: dur, enCurso, minuto, pasos: s.pasos || [] };
+}
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -67,6 +89,13 @@ async function cycle(env, { trigger, fetchImpl = fetch }) {
   }
 
   entry.id = now.toISOString().replace(/[:.]/g, "-");
+  const durMin = Math.min(10, Math.max(5, Number(entry?.sesion?.duracionMin) || 7));
+  entry.sesion = {
+    ...(entry.sesion && typeof entry.sesion === "object" ? entry.sesion : {}),
+    duracionMin: durMin,
+    inicio: now.toISOString(),
+    fin: new Date(now.getTime() + durMin * 60_000).toISOString(),
+  };
   await env.INTENT_KV.put("latest", JSON.stringify(entry));
   const nextHistory = [entry, ...history].slice(0, MAX_HISTORY);
   await env.INTENT_KV.put("history", JSON.stringify(nextHistory));
@@ -81,11 +110,22 @@ async function route(request, url, env) {
 
   if (path === "/api/intencion" && method === "GET") {
     let latest = await kvJson(env, "latest", null);
-    if (!latest) {
-      const { entry } = await cycle(env, { trigger: "auto-inicial" });
+    const now = new Date();
+    const stale =
+      !latest?.generadoEn ||
+      !latest?.sesion?.pasos?.length ||
+      now.getTime() - new Date(latest.generadoEn).getTime() > CYCLE_MS;
+    if (!latest || stale) {
+      const { entry } = await cycle(env, { trigger: latest ? "auto-caducada" : "auto-inicial" });
       latest = entry;
     }
-    return json({ ok: true, intencion: latest, servidor: madridParts(new Date()) });
+    return json({
+      ok: true,
+      intencion: latest,
+      sesion: sesionState(latest, now),
+      proxima: nextRunAt(now),
+      servidor: madridParts(now),
+    });
   }
 
   if (path === "/api/historial" && method === "GET") {
@@ -96,16 +136,27 @@ async function route(request, url, env) {
 
   if (path === "/api/estado" && method === "GET") {
     const providers = availableProviders(env);
+    const now = new Date();
     const latest = await kvJson(env, "latest", null);
     const records = await kvJson(env, "records", []);
     return json({
       ok: true,
-      servidor: madridParts(new Date()),
+      servidor: madridParts(now),
       cron: "0 */3 * * *",
+      proxima: nextRunAt(now),
+      sesion: sesionState(latest, now),
       proveedores: providers.map((p) => ({ id: p.id, modelo: p.model, listo: true })),
       totalProveedores: providers.length,
       ultima: latest
-        ? { generadoEn: latest.generadoEn, origen: latest.origen, modelo: latest.modelo, trigger: latest.trigger }
+        ? {
+            generadoEn: latest.generadoEn,
+            fechaLocal: latest.fechaLocal,
+            origen: latest.origen,
+            modelo: latest.modelo,
+            trigger: latest.trigger,
+            micro: latest.micro,
+            duracionMin: latest.sesion?.duracionMin ?? null,
+          }
         : null,
       registros: records.length,
     });

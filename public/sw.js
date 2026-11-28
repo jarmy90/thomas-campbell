@@ -1,4 +1,4 @@
-const SHELL = "tc-shell-v1";
+const SHELL = "tc-shell-v2";
 const ASSETS = ["/", "/index.html", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
